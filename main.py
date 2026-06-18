@@ -9,6 +9,7 @@
 - 实时抓取 OKX 所有加密货币行情
 - 检测金叉/死叉信号或高点低点不断抬高的形态
 """
+import argparse
 import os
 import sys
 import time
@@ -29,15 +30,22 @@ from config import (
     POSITION_CHECK_INTERVAL,
     ORDER_CHECK_INTERVAL,
     SIGNAL_CHECK_INTERVAL,
+    DERIVATIVES_CHECK_INTERVAL,
+    DERIVATIVES_SYMBOLS,
+    DERIVATIVES_PERIOD,
+    DERIVATIVES_HISTORY_POINTS,
     # 功能开关
     ENABLE_POSITION_MONITOR,
     ENABLE_ORDER_MONITOR,
     ENABLE_SIGNAL_MONITOR,
+    ENABLE_DERIVATIVES_MONITOR,
 )
+from core.derivatives_metrics import DerivativesMetricsAnalyzer, build_mock_snapshot
 from core.okx_client import OKXClient
 from monitors.position_monitor import PositionMonitor
 from monitors.order_monitor import OrderMonitor
 from monitors.signal_monitor import SignalMonitor
+from monitors.derivatives_monitor import DerivativesMonitor, format_derivatives_report
 from notifiers.manager import NotifierManager, NotifyLevel
 
 # 日志配置
@@ -78,6 +86,13 @@ class MarketMonitor:
         self.position_monitor = PositionMonitor(self.client, self.notifier)
         self.order_monitor = OrderMonitor(self.client, self.notifier)
         self.signal_monitor = SignalMonitor(self.client, self.notifier)
+        self.derivatives_monitor = DerivativesMonitor(
+            self.client,
+            self.notifier,
+            symbols=DERIVATIVES_SYMBOLS,
+            period=DERIVATIVES_PERIOD,
+            history_points=DERIVATIVES_HISTORY_POINTS,
+        )
 
         # 运行状态
         self.running = False
@@ -125,6 +140,19 @@ class MarketMonitor:
                 logger.error(f"[信号监控] 异常: {e}", exc_info=True)
 
             self._stop_event.wait(SIGNAL_CHECK_INTERVAL)
+
+    def run_derivatives_monitor(self):
+        """运行衍生品风控指标监控线程"""
+        while not self._stop_event.is_set():
+            try:
+                if ENABLE_DERIVATIVES_MONITOR:
+                    result = self.derivatives_monitor.check_derivatives()
+                    if result["alerts"]:
+                        logger.info(f"[衍生品指标] 发现 {len(result['alerts'])} 个风险提示")
+            except Exception as e:
+                logger.error(f"[衍生品指标] 异常: {e}", exc_info=True)
+
+            self._stop_event.wait(DERIVATIVES_CHECK_INTERVAL)
 
     def start(self):
         """启动监控"""
@@ -175,6 +203,16 @@ class MarketMonitor:
             threads.append(t)
             logger.info("[信号监控] 已启动")
 
+        if ENABLE_DERIVATIVES_MONITOR:
+            t = threading.Thread(
+                target=self.run_derivatives_monitor,
+                daemon=True,
+                name="DerivativesMonitor",
+            )
+            t.start()
+            threads.append(t)
+            logger.info("[衍生品指标] 已启动")
+
         # 注册信号处理
         signal.signal(signal.SIGINT, self._handle_signal)
         signal.signal(signal.SIGTERM, self._handle_signal)
@@ -215,9 +253,12 @@ class MarketMonitor:
         logger.info(f"  持仓检查间隔: {POSITION_CHECK_INTERVAL}秒")
         logger.info(f"  委托检查间隔: {ORDER_CHECK_INTERVAL}秒")
         logger.info(f"  信号检查间隔: {SIGNAL_CHECK_INTERVAL}秒")
+        logger.info(f"  衍生品指标检查间隔: {DERIVATIVES_CHECK_INTERVAL}秒")
         logger.info(f"  持仓监控: {'启用' if ENABLE_POSITION_MONITOR else '禁用'}")
         logger.info(f"  委托监控: {'启用' if ENABLE_ORDER_MONITOR else '禁用'}")
         logger.info(f"  信号监控: {'启用' if ENABLE_SIGNAL_MONITOR else '禁用'}")
+        logger.info(f"  衍生品指标: {'启用' if ENABLE_DERIVATIVES_MONITOR else '禁用'}")
+        logger.info(f"  衍生品监控标的: {', '.join(DERIVATIVES_SYMBOLS)}")
         logger.info("-" * 40)
 
         # 显示通知渠道
@@ -244,8 +285,55 @@ class MarketMonitor:
             return False
 
 
+def print_derivatives_snapshot(symbol: str = "BTC-USDT-SWAP"):
+    """拉取公开 API 并打印单个合约的衍生品指标快照。"""
+    client = OKXClient()
+    notifier = NotifierManager()
+    monitor = DerivativesMonitor(
+        client,
+        notifier,
+        symbols=[symbol],
+        period=DERIVATIVES_PERIOD,
+        history_points=DERIVATIVES_HISTORY_POINTS,
+    )
+    snapshot = monitor.get_snapshot(symbol)
+    assessment = monitor.analyzer.assess(snapshot)
+    print(format_derivatives_report(snapshot, assessment))
+
+
+def print_mock_derivatives_report():
+    """打印无网络密钥演示报告。"""
+    analyzer = DerivativesMetricsAnalyzer()
+    snapshot = build_mock_snapshot()
+    assessment = analyzer.assess(snapshot)
+    print(format_derivatives_report(snapshot, assessment))
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="OKX 实时行情监控与合约风控指标工具")
+    parser.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="使用内置 mock 数据演示衍生品指标解读，不访问 OKX API",
+    )
+    parser.add_argument(
+        "--snapshot",
+        metavar="INST_ID",
+        help="拉取单个合约的公开指标快照，例如 BTC-USDT-SWAP",
+    )
+    return parser.parse_args()
+
+
 def main():
     """主函数"""
+    args = parse_args()
+    if args.dry_run:
+        print_mock_derivatives_report()
+        return
+    if args.snapshot:
+        print_derivatives_snapshot(args.snapshot)
+        return
+
     print("""
     ╔═══════════════════════════════════════════════════════════╗
     ║           实时行情监控工具 v1.0                           ║
@@ -255,6 +343,7 @@ def main():
     ║  • 委托成交通知                                           ║
     ║  • 金叉/死叉信号检测                                      ║
     ║  • 高点低点抬高形态识别                                   ║
+    ║  • 合约多空账户比/资金费率/持仓量变化监控                  ║
     ║  • 多渠道推送（微信/QQ/Gmail/钉钉）                       ║
     ╚═══════════════════════════════════════════════════════════╝
     """)

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720" role="img" aria-labelledby="title desc">
+  <title id="title">OKX Market Monitor User Flow</title>
+  <desc id="desc">A clear user workflow for configuring, running, monitoring, and receiving alerts from the OKX market monitor repository.</desc>
+  <rect width="1280" height="720" fill="#f7f8fb"/>
+  <text x="640" y="66" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#172033">OKX 实时行情监控 - 使用流程</text>
+  <text x="640" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#5d667a">From local setup to market alerts</text>
+
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#365486"/>
+    </marker>
+    <style>
+      .box { fill: #ffffff; stroke: #c8d0df; stroke-width: 2; rx: 14; }
+      .box-strong { fill: #eaf2ff; stroke: #6f95d8; stroke-width: 2; rx: 14; }
+      .title { font: 700 22px Arial, sans-serif; fill: #172033; }
+      .body { font: 17px Arial, sans-serif; fill: #3a4356; }
+      .small { font: 15px Arial, sans-serif; fill: #667085; }
+      .arrow { stroke: #365486; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+    </style>
+  </defs>
+
+  <rect class="box-strong" x="70" y="160" width="220" height="130"/>
+  <text class="title" x="180" y="205" text-anchor="middle">1. 安装依赖</text>
+  <text class="body" x="180" y="242" text-anchor="middle">pip install</text>
+  <text class="small" x="180" y="268" text-anchor="middle">requirements.txt</text>
+
+  <rect class="box" x="370" y="160" width="220" height="130"/>
+  <text class="title" x="480" y="205" text-anchor="middle">2. 配置凭证</text>
+  <text class="body" x="480" y="242" text-anchor="middle">OKX API Key</text>
+  <text class="small" x="480" y="268" text-anchor="middle">.env / read-only first</text>
+
+  <rect class="box" x="670" y="160" width="220" height="130"/>
+  <text class="title" x="780" y="205" text-anchor="middle">3. 配置通知</text>
+  <text class="body" x="780" y="242" text-anchor="middle">企业微信 / 钉钉</text>
+  <text class="small" x="780" y="268" text-anchor="middle">Gmail / Telegram</text>
+
+  <rect class="box-strong" x="970" y="160" width="220" height="130"/>
+  <text class="title" x="1080" y="205" text-anchor="middle">4. 启动监控</text>
+  <text class="body" x="1080" y="242" text-anchor="middle">python main.py</text>
+  <text class="small" x="1080" y="268" text-anchor="middle">runs continuously</text>
+
+  <path class="arrow" d="M290 225 H360"/>
+  <path class="arrow" d="M590 225 H660"/>
+  <path class="arrow" d="M890 225 H960"/>
+
+  <rect class="box" x="170" y="410" width="250" height="150"/>
+  <text class="title" x="295" y="452" text-anchor="middle">持仓监控</text>
+  <text class="body" x="295" y="490" text-anchor="middle">Position Monitor</text>
+  <text class="small" x="295" y="520" text-anchor="middle">跌幅超过阈值时提醒</text>
+
+  <rect class="box" x="515" y="410" width="250" height="150"/>
+  <text class="title" x="640" y="452" text-anchor="middle">订单监控</text>
+  <text class="body" x="640" y="490" text-anchor="middle">Order Monitor</text>
+  <text class="small" x="640" y="520" text-anchor="middle">委托成交时通知</text>
+
+  <rect class="box" x="860" y="410" width="250" height="150"/>
+  <text class="title" x="985" y="452" text-anchor="middle">信号检测</text>
+  <text class="body" x="985" y="490" text-anchor="middle">Signal Monitor</text>
+  <text class="small" x="985" y="520" text-anchor="middle">金叉 / 死叉 / 趋势形态</text>
+
+  <path class="arrow" d="M1080 290 C1080 345 985 355 985 400"/>
+  <path class="arrow" d="M1080 290 C1080 370 640 345 640 400"/>
+  <path class="arrow" d="M1080 290 C1080 370 295 345 295 400"/>
+
+  <rect x="350" y="620" width="580" height="54" rx="12" fill="#172033"/>
+  <text x="640" y="654" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="700" fill="#ffffff">结果：实时告警推送 + 本地日志记录</text>
+</svg>

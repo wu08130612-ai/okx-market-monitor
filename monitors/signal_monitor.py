@@ -13,11 +13,11 @@ import numpy as np
 from typing import Dict, List, Optional, Set
 from datetime import datetime
 
-from ..core.okx_client import OKXClient
-from ..core.indicators import Indicators
-from ..core.pattern_detector import PatternDetector, PatternResult
-from ..notifiers.manager import NotifierManager, NotifyLevel
-from ..config import (
+from core.okx_client import OKXClient
+from core.indicators import Indicators
+from core.pattern_detector import PatternDetector, PatternResult
+from notifiers.manager import NotifierManager, NotifyLevel
+from config import (
     EMA_FAST_PERIOD,
     EMA_SLOW_PERIOD,
     PATTERN_LOOKBACK,
