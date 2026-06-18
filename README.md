@@ -1,140 +1,177 @@
-# 实时行情监控工具
+# OKX Market Monitor
 
-加密货币实时行情监控系统，支持持仓监控、委托提醒、信号检测。
+OKX Market Monitor 是一个 Python 合约行情监控与风控指标项目，面向技术展示和个人量化风控实践。
 
-## 功能
+它关注三件事：
 
-- **持仓监控**: 实时监控持仓跌幅，超过阈值时自动通知
-- **委托提醒**: 委托成交时自动发送通知
-- **信号检测**: 金叉死叉检测、高点低点抬高形态识别
-- **多渠道推送**: 支持企业微信、钉钉、QQ、Gmail、Telegram
+- 持仓、订单和技术信号监控
+- 合约账户多空比、资金费率、持仓量变化等衍生品指标
+- 多渠道告警和可演示的 dry-run 模式
 
-## 快速开始
+> 本项目只做市场监控、风险提示和工程展示，不自动下单，不构成投资建议。
+
+![OKX Monitor User Flow](assets/okx-monitor-user-flow.svg)
+
+![OKX Monitor Architecture](assets/okx-monitor-architecture.svg)
+
+## 功能亮点
+
+- **持仓监控**: 监控 OKX 合约持仓跌幅，超过阈值时通知。
+- **委托提醒**: 监控未成交委托和订单成交状态。
+- **技术信号**: 检测 EMA 金叉/死叉、高点低点结构。
+- **衍生品风控指标**:
+  - 合约账户多空比
+  - 资金费率
+  - 持仓量和持仓量变化
+- **多渠道通知**: 支持企业微信、钉钉、Server 酱、Qmsg、Gmail。
+- **无密钥演示**: `--dry-run` 使用 mock 数据展示完整指标解读。
+
+## 快速体验
 
 ### 1. 安装依赖
 
 ```bash
-cd /Users/mac/行情抓取
-pip install -r requirements.txt
+git clone https://github.com/wu08130612-ai/okx-market-monitor.git
+cd okx-market-monitor
+python3 -m pip install -r requirements.txt
 ```
 
-### 2. 配置 API
-
-编辑 `.env` 文件，填入你的 OKX API 凭证：
-
-```env
-OKX_API_KEY=你的API_KEY
-OKX_SECRET=你的SECRET_KEY
-OKX_PASSPHRASE=你的密码
-```
-
-### 3. 配置通知渠道
-
-至少配置一个通知渠道：
-
-```env
-# 企业微信机器人（推荐）
-WECHAT_WEBHOOK=https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=xxx
-
-# 钉钉机器人
-DINGTALK_WEBHOOK=https://oapi.dingtalk.com/robot/send?access_token=xxx
-
-# Gmail
-GMAIL_USER=your@gmail.com
-GMAIL_APP_PASSWORD=xxxx xxxx xxxx xxxx
-GMAIL_TO=recipient@example.com
-```
-
-### 4. 启动监控
+### 2. 无密钥演示
 
 ```bash
-python main.py
+python3 main.py --dry-run
 ```
 
-## 目录结构
+示例输出：
 
-```
-行情抓取/
-├── main.py              # 主程序入口
-├── config.py            # 配置管理
-├── .env                 # 环境变量（敏感信息）
-├── requirements.txt     # 依赖列表
-│
-├── core/                # 核心模块
-│   ├── okx_client.py    # OKX API 客户端
-│   ├── indicators.py    # 技术指标计算
-│   └── pattern_detector.py  # 形态识别
-│
-├── monitors/            # 监控模块
-│   ├── position_monitor.py  # 持仓监控
-│   ├── order_monitor.py     # 委托监控
-│   └── signal_monitor.py    # 信号监控
-│
-├── notifiers/           # 通知模块
-│   ├── wechat.py        # 企业微信
-│   ├── dingtalk.py      # 钉钉
-│   ├── qmsg.py          # QQ
-│   ├── gmail.py         # Gmail
-│   └── manager.py       # 通知管理器
-│
-├── data/                # 数据模块
-│   └── state.py         # 状态管理
-│
-└── logs/                # 日志目录
-    └── monitor.log
+```text
+交易对: BTC-USDT-SWAP
+趋势结构: uptrend
+账户多空比: 0.66 (多 39.8% / 空 60.2%)
+资金费率: -0.0600%
+持仓量变化: 4.80% (5m x 12)
+风险等级: high
 ```
 
-## 配置说明
+### 3. 读取 OKX 公开快照
 
-### 监控参数
-
-| 参数 | 默认值 | 说明 |
-|------|--------|------|
-| POSITION_LOSS_THRESHOLD | 0.01 | 持仓跌幅告警阈值（1%）|
-| POSITION_CHECK_INTERVAL | 30 | 持仓检查间隔（秒）|
-| ORDER_CHECK_INTERVAL | 10 | 委托检查间隔（秒）|
-| SIGNAL_CHECK_INTERVAL | 300 | 信号检查间隔（秒）|
-| EMA_FAST_PERIOD | 12 | EMA 快线周期 |
-| EMA_SLOW_PERIOD | 26 | EMA 慢线周期 |
-
-### 通知渠道配置
-
-#### 企业微信机器人
-
-1. 在企业微信中创建群聊
-2. 群设置 → 添加机器人
-3. 复制 Webhook URL
-
-#### 钉钉机器人
-
-1. 在钉钉中创建群聊
-2. 群设置 → 智能群助手 → 添加机器人
-3. 选择"自定义"，安全设置填入关键词"行情"
-4. 复制 Webhook URL
-
-#### Gmail
-
-1. 开启 Gmail 两步验证
-2. 访问 https://myaccount.google.com/apppasswords
-3. 生成应用专用密码
-4. 配置邮箱和密码
-
-## 运行示例
+不需要 API Key：
 
 ```bash
-# 前台运行
-python main.py
-
-# 后台运行（Mac/Linux）
-nohup python main.py &
-
-# Mac 防睡眠运行
-caffeinate -s python main.py
+python3 main.py --snapshot BTC-USDT-SWAP
 ```
 
-## 注意事项
+### 4. 启动完整监控
 
-1. **API 权限**: 建议只勾选"读取"和"交易"，不勾选"提现"
-2. **IP 白名单**: 确保你的 IP 已添加到 OKX 白名单
-3. **安全**: 不要将 `.env` 文件提交到 Git
-4. **频率限制**: 监控间隔不要太短，避免触发 API 限流
+复制配置模板：
+
+```bash
+cp .env.example .env
+```
+
+编辑 `.env` 后运行：
+
+```bash
+python3 main.py
+```
+
+## 配置示例
+
+```env
+OKX_API_KEY=
+OKX_SECRET=
+OKX_PASSPHRASE=
+
+DERIVATIVES_SYMBOLS=BTC-USDT-SWAP,ETH-USDT-SWAP,SOL-USDT-SWAP
+DERIVATIVES_PERIOD=5m
+DERIVATIVES_HISTORY_POINTS=12
+
+WECHAT_WEBHOOK=
+DINGTALK_WEBHOOK=
+GMAIL_USER=
+GMAIL_APP_PASSWORD=
+GMAIL_TO=
+```
+
+建议 API 权限：
+
+- 公开快照和 dry-run 不需要 API Key。
+- 持仓和订单监控需要 OKX 账户 API。
+- 不要开启提现权限。
+- 如果只是展示项目，优先使用 dry-run 和公开快照。
+
+## 衍生品指标解读
+
+项目把三个合约指标组合起来做风险观察：
+
+| 指标 | 项目中的用途 | 注意事项 |
+| --- | --- | --- |
+| 合约账户多空比 | 观察账户结构是否拥挤 | 账户数量不等于仓位大小 |
+| 资金费率 | 观察多空持仓成本和拥挤度 | 极端费率更像风险提示，不是单独信号 |
+| 持仓量变化 | 观察杠杆参与度是否扩张或收缩 | 必须结合价格趋势和成交活跃度 |
+
+示例规则：
+
+- 空头账户占比超过阈值，且价格结构仍偏上行时，标记 `short_squeeze_watch`。
+- 多头账户占比超过阈值，且价格结构偏下行时，标记 `long_liquidation_watch`。
+- 资金费率过高或过低时，提示某一侧持仓成本和拥挤风险。
+- 持仓量上升时，说明新增资金或杠杆参与度提升；持仓量下降时，可能是减仓或风险收缩。
+
+详细说明见 [docs/indicator-playbook.md](docs/indicator-playbook.md)。
+
+## 项目结构
+
+```text
+okx-market-monitor/
+  main.py
+  config.py
+  core/
+    okx_client.py
+    indicators.py
+    pattern_detector.py
+    derivatives_metrics.py
+  monitors/
+    position_monitor.py
+    order_monitor.py
+    signal_monitor.py
+    derivatives_monitor.py
+  notifiers/
+  docs/
+  assets/
+  tests/
+```
+
+## 常用命令
+
+```bash
+# mock 演示
+python3 main.py --dry-run
+
+# 真实公开数据快照
+python3 main.py --snapshot BTC-USDT-SWAP
+
+# 长运行监控
+python3 main.py
+
+# 单元测试
+python3 -m unittest discover -s tests
+
+# 语法检查
+python3 -m compileall .
+```
+
+## 安全边界
+
+- 不自动交易。
+- 不提供买卖建议。
+- 不承诺收益。
+- 不绕过 OKX 风控、验证码或权限限制。
+- 告警只作为风险观察，最终决策由用户自己负责。
+
+## Roadmap
+
+- 增加更多指标阈值配置。
+- 增加 Markdown/CSV 日报导出。
+- 增加本地 Web 面板。
+- 增加更多单元测试和 mock 数据。
+- 增加 Docker / LaunchAgent 部署示例。

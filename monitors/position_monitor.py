@@ -9,9 +9,9 @@ import time
 from typing import Dict, Optional
 from datetime import datetime
 
-from ..core.okx_client import OKXClient
-from ..notifiers.manager import NotifierManager, NotifyLevel
-from ..config import POSITION_LOSS_THRESHOLD, NOTIFY_COOLDOWN
+from core.okx_client import OKXClient
+from notifiers.manager import NotifierManager, NotifyLevel
+from config import POSITION_LOSS_THRESHOLD, NOTIFY_COOLDOWN
 
 logger = logging.getLogger(__name__)
 

@@ -8,9 +8,9 @@ import logging
 from typing import Dict, List, Set
 from datetime import datetime
 
-from ..core.okx_client import OKXClient
-from ..notifiers.manager import NotifierManager
-from ..config import ORDER_CHECK_INTERVAL
+from core.okx_client import OKXClient
+from notifiers.manager import NotifierManager
+from config import ORDER_CHECK_INTERVAL
 
 logger = logging.getLogger(__name__)
 

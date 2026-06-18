@@ -1,0 +1,16 @@
+[project]
+name = "okx-market-monitor"
+version = "0.2.0"
+description = "OKX contract market monitor with derivatives risk metrics and multi-channel alerts."
+requires-python = ">=3.10"
+dependencies = [
+    "requests>=2.28.0",
+    "python-dotenv>=1.0.0",
+    "numpy>=1.24.0",
+]
+
+[project.optional-dependencies]
+gmail = ["yagmail>=0.15.0"]
+
+[tool.ruff]
+line-length = 100

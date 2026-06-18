@@ -216,6 +216,51 @@ class OKXClient:
             return list(reversed(data))
         return []
 
+    def get_funding_rate(self, instId: str) -> List[Dict]:
+        """获取永续合约资金费率。"""
+        result = self.request("GET", "/api/v5/public/funding-rate", {"instId": instId})
+        if result.get("ok"):
+            return result.get("data", [])
+        return []
+
+    def get_open_interest(self, instId: str) -> List[Dict]:
+        """获取单个永续合约当前持仓量。"""
+        result = self.request("GET", "/api/v5/public/open-interest", {
+            "instType": "SWAP",
+            "instId": instId,
+        })
+        if result.get("ok"):
+            return result.get("data", [])
+        return []
+
+    def get_contract_long_short_ratio(self, ccy: str, period: str = "5m") -> List[List]:
+        """
+        获取合约账户多空比。
+
+        返回格式通常为 [[ts, long_short_ratio], ...]，最新数据在前。
+        """
+        result = self.request("GET", "/api/v5/rubik/stat/contracts/long-short-account-ratio", {
+            "ccy": ccy,
+            "period": period,
+        })
+        if result.get("ok"):
+            return result.get("data", [])
+        return []
+
+    def get_open_interest_volume(self, ccy: str, period: str = "5m") -> List[List]:
+        """
+        获取合约持仓量和交易量历史序列。
+
+        返回格式通常为 [[ts, open_interest, volume], ...]，最新数据在前。
+        """
+        result = self.request("GET", "/api/v5/rubik/stat/contracts/open-interest-volume", {
+            "ccy": ccy,
+            "period": period,
+        })
+        if result.get("ok"):
+            return result.get("data", [])
+        return []
+
     # ==================== 账户 API ====================
 
     def get_balance(self) -> List[Dict]:
